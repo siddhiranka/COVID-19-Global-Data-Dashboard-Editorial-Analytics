@@ -69,16 +69,29 @@ export const Dashboard: React.FC = () => {
           countries={filteredCountries}
           onSelectCountry={setSelectedCountry}
           maxGlobalCases={GLOBAL_TOTALS.totalCases}
+          activeFilter={activeFilter}
         />
 
         {/* Recent Virus Growth by Country */}
-        <GrowthChart countries={filteredCountries} onSelectCountry={setSelectedCountry} />
+        <GrowthChart
+          countries={filteredCountries}
+          onSelectCountry={setSelectedCountry}
+          activeFilter={activeFilter}
+        />
 
         {/* Virus Spread by Country (Population Relative) */}
-        <CountrySpread countries={filteredCountries} onSelectCountry={setSelectedCountry} />
+        <CountrySpread
+          countries={filteredCountries}
+          onSelectCountry={setSelectedCountry}
+          activeFilter={activeFilter}
+        />
 
         {/* Fatalities Section */}
-        <Fatalities countries={filteredCountries} onSelectCountry={setSelectedCountry} />
+        <Fatalities
+          countries={filteredCountries}
+          onSelectCountry={setSelectedCountry}
+          activeFilter={activeFilter}
+        />
 
         {/* Recoveries & Outcomes Comparison */}
         <Recoveries />

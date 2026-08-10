@@ -4,22 +4,34 @@ import { SectionHeader } from './SectionHeader';
 import { CountryFlag } from './CountryFlag';
 import { motion, AnimatePresence } from 'framer-motion';
 
+import type { SortOption } from '../types/covid';
+
 interface GrowthChartProps {
   countries: CountryData[];
   onSelectCountry: (country: CountryData) => void;
+  activeFilter?: SortOption;
 }
 
-export const GrowthChart: React.FC<GrowthChartProps> = ({ countries, onSelectCountry }) => {
+export const GrowthChart: React.FC<GrowthChartProps> = ({
+  countries,
+  onSelectCountry,
+  activeFilter = 'all',
+}) => {
   const [growthMetric, setGrowthMetric] = useState<'number' | 'percent'>('number');
 
-  // Dynamically sort top 8 countries
-  const sortedCountries = [...countries]
-    .sort((a, b) =>
-      growthMetric === 'number'
-        ? b.dailyCases - a.dailyCases
-        : b.dailyCasesPercent - a.dailyCasesPercent
-    )
-    .slice(0, 8);
+  // Dynamically sort top 8 countries or respect global activeFilter
+  const sortedCountries = React.useMemo(() => {
+    if (activeFilter !== 'all') {
+      return countries.slice(0, 8);
+    }
+    return [...countries]
+      .sort((a, b) =>
+        growthMetric === 'number'
+          ? b.dailyCases - a.dailyCases
+          : b.dailyCasesPercent - a.dailyCasesPercent
+      )
+      .slice(0, 8);
+  }, [countries, growthMetric, activeFilter]);
 
   const maxVal = sortedCountries.length
     ? growthMetric === 'number'

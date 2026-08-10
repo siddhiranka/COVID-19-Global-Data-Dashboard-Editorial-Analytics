@@ -5,14 +5,26 @@ import { CountryFlag } from './CountryFlag';
 import { motion } from 'framer-motion';
 import { Users, Info } from 'lucide-react';
 
+import type { SortOption } from '../types/covid';
+
 interface CountrySpreadProps {
   countries: CountryData[];
   onSelectCountry: (country: CountryData) => void;
+  activeFilter?: SortOption;
 }
 
-export const CountrySpread: React.FC<CountrySpreadProps> = ({ countries, onSelectCountry }) => {
-  // Sort by cases per 100k / percent infected
-  const sortedCountries = [...countries].sort((a, b) => b.casesPer100k - a.casesPer100k);
+export const CountrySpread: React.FC<CountrySpreadProps> = ({
+  countries,
+  onSelectCountry,
+  activeFilter = 'all',
+}) => {
+  // Respect global activeFilter sort order if set, otherwise sort by infection density
+  const sortedCountries = React.useMemo(() => {
+    if (activeFilter !== 'all') {
+      return countries;
+    }
+    return [...countries].sort((a, b) => b.casesPer100k - a.casesPer100k);
+  }, [countries, activeFilter]);
   const maxSpread = sortedCountries.length ? sortedCountries[0].casesPer100k : 1;
 
   return (

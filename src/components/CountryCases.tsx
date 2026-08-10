@@ -4,24 +4,33 @@ import { SectionHeader } from './SectionHeader';
 import { CountryFlag } from './CountryFlag';
 import { motion } from 'framer-motion';
 
+import type { SortOption } from '../types/covid';
+
 interface CountryCasesProps {
   countries: CountryData[];
   onSelectCountry: (country: CountryData) => void;
   maxGlobalCases: number;
+  activeFilter?: SortOption;
 }
 
 export const CountryCases: React.FC<CountryCasesProps> = ({
   countries,
   onSelectCountry,
   maxGlobalCases,
+  activeFilter = 'all',
 }) => {
   const [metric, setMetric] = useState<'total' | 'active'>('total');
   const [hoveredCountry, setHoveredCountry] = useState<CountryData | null>(null);
 
-  // Sort countries based on active metric
-  const sortedCountries = [...countries].sort((a, b) =>
-    metric === 'total' ? b.totalCases - a.totalCases : b.activeCases - a.activeCases
-  );
+  // Preserve global activeFilter sort order if active, otherwise use section metric toggle
+  const sortedCountries = React.useMemo(() => {
+    if (activeFilter !== 'all') {
+      return countries;
+    }
+    return [...countries].sort((a, b) =>
+      metric === 'total' ? b.totalCases - a.totalCases : b.activeCases - a.activeCases
+    );
+  }, [countries, metric, activeFilter]);
 
   // Maximum value for proportional progress bar
   const maxVal = sortedCountries.length

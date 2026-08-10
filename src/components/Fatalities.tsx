@@ -4,20 +4,32 @@ import { SectionHeader } from './SectionHeader';
 import { CountryFlag } from './CountryFlag';
 import { motion } from 'framer-motion';
 
+import type { SortOption } from '../types/covid';
+
 interface FatalitiesProps {
   countries: CountryData[];
   onSelectCountry: (country: CountryData) => void;
+  activeFilter?: SortOption;
 }
 
-export const Fatalities: React.FC<FatalitiesProps> = ({ countries, onSelectCountry }) => {
+export const Fatalities: React.FC<FatalitiesProps> = ({
+  countries,
+  onSelectCountry,
+  activeFilter = 'all',
+}) => {
   const [fatalityMetric, setFatalityMetric] = useState<'number' | 'rate'>('number');
 
-  // Sort dynamically
-  const sortedCountries = [...countries].sort((a, b) =>
-    fatalityMetric === 'number'
-      ? b.fatalities - a.fatalities
-      : b.fatalityRate - a.fatalityRate
-  );
+  // Respect global activeFilter sort order if set, otherwise sort by fatalities / fatalityRate metric
+  const sortedCountries = React.useMemo(() => {
+    if (activeFilter !== 'all') {
+      return countries;
+    }
+    return [...countries].sort((a, b) =>
+      fatalityMetric === 'number'
+        ? b.fatalities - a.fatalities
+        : b.fatalityRate - a.fatalityRate
+    );
+  }, [countries, fatalityMetric, activeFilter]);
 
   const maxVal = sortedCountries.length
     ? fatalityMetric === 'number'
